@@ -19,19 +19,20 @@ async function readTakenAt(file: File): Promise<number | undefined> {
 
 /** Turns a folder selection into photos, sorted by capture time. */
 export async function loadPhotos(
-  files: Iterable<File>,
+  files: Iterable<File | { file: File; path: string }>,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Photo[]> {
-  const images = [...files].filter(isImage)
+  const images = [...files]
+    .map((f) => (f instanceof File ? { file: f, path: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name } : f))
+    .filter((f) => isImage(f.file))
   const photos: Photo[] = []
   let done = 0
   // Small batches keep EXIF parsing from flooding the main thread.
   for (let i = 0; i < images.length; i += 16) {
     const batch = images.slice(i, i + 16)
     const parsed = await Promise.all(
-      batch.map(async (file) => {
+      batch.map(async ({ file, path }) => {
         const exifTime = await readTakenAt(file)
-        const path = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name
         return {
           id: `${path}:${file.size}:${file.lastModified}`,
           file,
