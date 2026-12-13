@@ -193,7 +193,8 @@ input[type='number'] {
   margin: 0;
   gap: 6px;
 }
-.btn.mini {
+.btn.mini,
+button.mini {
   padding: 2px 8px;
   font-size: 0.8rem;
 }
@@ -511,4 +512,35 @@ h3 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.folders {
+  border-top: 1px solid var(--accent-soft);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.folder-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.folder-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.folder-name {
+  font-weight: 600;
+}
+.folder-error {
+  color: #c0392b;
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

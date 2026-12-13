@@ -15,6 +15,8 @@ import type {
   Transition,
 } from './lib/types'
 import { loadImage, loadPhotos, sortByDate } from './lib/photos'
+import type { FolderFile } from './lib/folders'
+import { PhotoFolders } from './PhotoFolders'
 import { describeFaces, faceDetails, loadModels, matchPeople, referenceDescriptor } from './lib/faces'
 import { detectBeats, mixToMono } from './lib/beats'
 import { FILTERS, type BlurMap } from './lib/render'
@@ -185,7 +187,7 @@ export default function App() {
     setZip({ url: URL.createObjectURL(new Blob([data as BlobPart], { type: 'application/zip' })), name })
   }
 
-  async function onFolder(files: FileList | null) {
+  async function onFolder(files: FileList | FolderFile[] | null) {
     if (!files?.length) return
     setLoading('קורא תמונות…')
     const loaded = await loadPhotos(files, (d, t) => setLoading(`קורא תאריכי צילום ${d}/${t}`))
@@ -450,6 +452,7 @@ export default function App() {
           </label>
           <span>{photos.length} תמונות, ממוינות לפי תאריך צילום</span>
         </div>
+        <PhotoFolders onFiles={onFolder} setLoading={setLoading} />
       </section>
 
       <section>
