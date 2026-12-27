@@ -28,6 +28,7 @@ import Captions from './Captions'
 import { DEFAULT_CAPTION_STYLE, type Caption, type CaptionStyle } from './lib/captions'
 import Drafts from './Drafts'
 import LyricsArrange from './LyricsArrange'
+import YouTubeMusic from './YouTubeMusic'
 import { loadDraft, makeThumb, saveDraft, type DraftData } from './lib/drafts'
 
 const FORMATS = {
@@ -297,11 +298,22 @@ export default function App() {
 
   async function onMusic(files: FileList | null) {
     const file = files?.[0]
-    if (!file) return
+    if (file) await loadSong(file)
+  }
+
+  async function loadSong(file: File) {
     setLoading('מנתח ביטים במוזיקה…')
     const ctx = new AudioContext()
-    const buffer = await ctx.decodeAudioData(await file.arrayBuffer())
-    await ctx.close()
+    let buffer: AudioBuffer
+    try {
+      buffer = await ctx.decodeAudioData(await file.arrayBuffer())
+    } catch {
+      setLoading('')
+      alert('לא הצלחתי לפענח את קובץ השמע.')
+      return
+    } finally {
+      await ctx.close()
+    }
     // Let the status paint before the CPU-heavy analysis.
     await new Promise((r) => setTimeout(r, 30))
     const { beats, bpm } = detectBeats(mixToMono(buffer), buffer.sampleRate)
@@ -841,6 +853,7 @@ export default function App() {
             </>
           )}
         </div>
+        <YouTubeMusic onFile={loadSong} />
         {track && project.beatsPerCut === -1 && (
           <p className="hint">
             הסרטון נגמר עם התמונה האחרונה: {project.clips.length} תמונות × {project.defaultDuration} שניות ≈{' '}
